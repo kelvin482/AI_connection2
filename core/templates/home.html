@@ -2,16 +2,10 @@
 <html lang="en">
 <head>
     <meta charset="UTF-8">
-    <title>AI Chat</title>
+    <title>TharakaHub AI Chat</title>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <style>
-        /* --- Base Reset --- */
-        * {
-            box-sizing: border-box;
-            margin: 0;
-            padding: 0;
-        }
-
+        * { box-sizing: border-box; margin: 0; padding: 0; }
         body {
             font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
             background-color: #0d1117;
@@ -22,8 +16,6 @@
             align-items: center;
             padding: 20px;
         }
-
-        /* --- Chat Wrapper --- */
         .chat-wrapper {
             width: 100%;
             max-width: 800px;
@@ -35,8 +27,6 @@
             background-color: #161b22;
             box-shadow: 0 4px 20px rgba(0,0,0,0.5);
         }
-
-        /* --- Chat Header --- */
         .chat-header {
             background-color: #0d1117;
             padding: 15px;
@@ -45,8 +35,6 @@
             color: #58a6ff;
             border-bottom: 1px solid #21262d;
         }
-
-        /* --- Chat Messages --- */
         .chat-container {
             flex: 1;
             padding: 20px;
@@ -56,7 +44,6 @@
             gap: 10px;
             background-color: #161b22;
         }
-
         .message {
             padding: 12px 18px;
             border-radius: 20px;
@@ -66,27 +53,19 @@
             line-height: 1.5;
             animation: fadeIn 0.3s ease;
         }
-
         .message.user {
             align-self: flex-end;
             background: linear-gradient(120deg, #1f6feb, #0d47a1);
             color: #fff;
             box-shadow: 0 2px 6px rgba(0,0,0,0.3);
         }
-
         .message.ai {
             align-self: flex-start;
             background-color: #21262d;
             color: #c9d1d9;
             box-shadow: 0 2px 6px rgba(0,0,0,0.3);
         }
-
-        @keyframes fadeIn {
-            from { opacity: 0; transform: translateY(10px);}
-            to { opacity: 1; transform: translateY(0);}
-        }
-
-        /* --- Input Area --- */
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px);} to { opacity: 1; transform: translateY(0);} }
         .input-area {
             display: flex;
             align-items: center;
@@ -95,7 +74,6 @@
             border-top: 1px solid #21262d;
             gap: 10px;
         }
-
         .input-area textarea {
             flex: 1;
             resize: none;
@@ -109,7 +87,6 @@
             max-height: 120px;
             overflow-y: auto;
         }
-
         .input-area button {
             padding: 10px 18px;
             background-color: #58a6ff;
@@ -120,11 +97,7 @@
             font-weight: 500;
             transition: 0.2s;
         }
-
-        .input-area button:hover {
-            background-color: #1f6feb;
-        }
-
+        .input-area button:hover { background-color: #1f6feb; }
         .input-area select {
             border-radius: 25px;
             padding: 10px 12px;
@@ -134,25 +107,12 @@
             font-size: 14px;
             cursor: pointer;
         }
-
-        /* --- Scrollbar --- */
-        .chat-container::-webkit-scrollbar {
-            width: 8px;
-        }
-
-        .chat-container::-webkit-scrollbar-track {
-            background: #161b22;
-        }
-
-        .chat-container::-webkit-scrollbar-thumb {
-            background: #30363d;
-            border-radius: 4px;
-        }
-
-        /* --- Responsive --- */
-        @media(max-width: 600px){
-            .chat-wrapper { height: 95vh; }
-            .message { max-width: 90%; font-size: 14px;}
+        .chat-container::-webkit-scrollbar { width: 8px; }
+        .chat-container::-webkit-scrollbar-track { background: #161b22; }
+        .chat-container::-webkit-scrollbar-thumb { background: #30363d; border-radius: 4px; }
+        @media(max-width: 600px){ 
+            .chat-wrapper { height: 95vh; } 
+            .message { max-width: 90%; font-size: 14px;} 
         }
     </style>
 </head>
@@ -160,26 +120,26 @@
 
 <div class="chat-wrapper">
 
-    <div class="chat-header">
-        TharakaHub
-    </div>
+    <div class="chat-header">TharakaHub AI Chat</div>
 
     <div class="chat-container" id="chatContainer">
         {% if conversation %}
             {% for message in conversation %}
                 {% if message.role == "user" %}
-                    <div class="message user"><strong>You:</strong> {{ message.content|linebreaks }}</div>
+                    <div class="message user">{{ message.content|safe }}</div>
                 {% else %}
-                    <div class="message ai"><strong>AI:</strong> {{ message.content|safe }}</div>
+                    <div class="message ai">{{ message.content|safe }}</div>
                 {% endif %}
             {% endfor %}
+        {% else %}
+            <div class="message ai">Welcome! Type your message to start chatting.</div>
         {% endif %}
     </div>
 
-    <form method="POST" class="input-area">
+    <form method="POST" class="input-area" onsubmit="scrollToBottom()">
         {% csrf_token %}
-        <textarea name="user_text" rows="1" placeholder="Type your message..."></textarea>
-        <select name="model_name">
+        <textarea name="user_text" rows="1" placeholder="Type your message..." oninput="autoResize(this)" autofocus aria-label="Type your message"></textarea>
+        <select name="model_name" aria-label="Select AI model">
             {% for name, value in models %}
                 <option value="{{ value }}" {% if value == selected_model %}selected{% endif %}>{{ name }}</option>
             {% endfor %}
@@ -190,11 +150,20 @@
 </div>
 
 <script>
-    // Auto scroll to bottom on page load
     const chatContainer = document.getElementById("chatContainer");
-    if(chatContainer){
-        chatContainer.scrollTop = chatContainer.scrollHeight;
+
+    function scrollToBottom(){
+        setTimeout(() => {
+            chatContainer.scrollTop = chatContainer.scrollHeight;
+        }, 100); // slight delay for page render
     }
+
+    function autoResize(textarea){
+        textarea.style.height = 'auto';
+        textarea.style.height = textarea.scrollHeight + 'px';
+    }
+
+    window.onload = () => { scrollToBottom(); }
 </script>
 
 </body>
